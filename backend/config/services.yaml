@@ -1,0 +1,21 @@
+parameters:
+    app.storage_dir: '%env(resolve:STORAGE_DIR)%'
+    app.signed_url_ttl: '%env(int:SIGNED_URL_TTL)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            string $storageDir: '%app.storage_dir%'
+            int $signedUrlTtl: '%app.signed_url_ttl%'
+            string $appSecret: '%kernel.secret%'
+            string $projectDir: '%kernel.project_dir%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Entity/'
+            - '../src/Message/'
+            - '../src/Exception/'

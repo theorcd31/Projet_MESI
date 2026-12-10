@@ -1,0 +1,32 @@
+api_platform:
+    title: API FORMACTIV
+    description: 'API REST de la plateforme FORMACTIV (Symfony 7 + API Platform 4)'
+    version: 1.0.0
+    # Le front envoie indifféremment application/ld+json ou application/json :
+    # les deux renvoient le format JSON-LD ({member, totalItems}).
+    formats:
+        jsonld: ['application/ld+json', 'application/json']
+    docs_formats:
+        jsonld: ['application/ld+json']
+        jsonopenapi: ['application/vnd.openapi+json']
+        html: ['text/html']
+    patch_formats:
+        json: ['application/merge-patch+json']
+    error_formats:
+        jsonproblem: ['application/problem+json']
+        jsonld: ['application/ld+json']
+    defaults:
+        stateless: true
+        pagination_client_items_per_page: true
+        pagination_items_per_page: 20
+        pagination_maximum_items_per_page: 100
+        cache_headers:
+            vary: ['Content-Type', 'Authorization', 'Origin']
+    collection:
+        pagination:
+            items_per_page_parameter_name: itemsPerPage
+    swagger:
+        api_keys:
+            JWT:
+                name: Authorization
+                type: header
