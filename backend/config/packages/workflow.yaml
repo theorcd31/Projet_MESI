@@ -1,0 +1,43 @@
+# Cycle de vie d'une session (dossier § 1.8)
+framework:
+    workflows:
+        session:
+            type: state_machine
+            audit_trail:
+                enabled: true
+            marking_store:
+                type: method
+                property: statut
+            supports:
+                - App\Entity\Session
+            initial_marking: BROUILLON
+            places:
+                - BROUILLON
+                - OUVERTE
+                - COMPLETE
+                - EN_COURS
+                - CLOTUREE
+                - ARCHIVEE
+                - ANNULEE
+            transitions:
+                ouvrir:
+                    from: BROUILLON
+                    to: OUVERTE
+                completer:
+                    from: OUVERTE
+                    to: COMPLETE
+                rouvrir:
+                    from: COMPLETE
+                    to: OUVERTE
+                demarrer:
+                    from: [OUVERTE, COMPLETE]
+                    to: EN_COURS
+                cloturer:
+                    from: EN_COURS
+                    to: CLOTUREE
+                archiver:
+                    from: CLOTUREE
+                    to: ARCHIVEE
+                annuler:
+                    from: [BROUILLON, OUVERTE]
+                    to: ANNULEE

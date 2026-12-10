@@ -1,0 +1,21 @@
+framework:
+    messenger:
+        failure_transport: failed
+        transports:
+            # sync:// en local (défaut .env) ; doctrine://default pour un vrai traitement asynchrone
+            async:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                retry_strategy:
+                    max_retries: 3
+                    multiplier: 2
+            failed: 'doctrine://default?queue_name=failed&auto_setup=true'
+            sync: 'sync://'
+        routing:
+            'App\Message\GenererCertificationMessage': async
+            'App\Message\ConfirmationInscriptionMessage': async
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                failed: 'in-memory://'

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ c.typeDocument == 'CERTIFICAT' ? 'Certificat' : 'Attestation de participation' }} {{ c.numero }}</title>
+    <style>
+        @page { margin: 28px; }
+        body { font-family: 'DejaVu Sans', sans-serif; color: #0B2A3A; font-size: 12px; }
+        .cadre { border: 4px solid #0F8B8D; padding: 20px 32px; }
+        .marque { font-size: 22px; font-weight: bold; letter-spacing: 3px; color: #0B2A3A; }
+        .marque span { color: #0F8B8D; }
+        h1 { font-size: 30px; margin: 18px 0 4px; color: #0B2A3A; text-transform: uppercase; letter-spacing: 2px; }
+        .sous-titre { color: #0F8B8D; font-size: 14px; margin-bottom: 18px; }
+        .nom { font-size: 24px; font-weight: bold; margin: 10px 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #c9d6dc; padding: 5px 8px; text-align: left; }
+        th { background: #0B2A3A; color: #fff; }
+        .pied { margin-top: 18px; font-size: 10px; color: #4a6572; }
+        .signature { float: right; text-align: center; margin-top: 10px; }
+    </style>
+</head>
+<body>
+<div class="cadre">
+    <div class="marque">FORM<span>ACTIV</span></div>
+    <h1>{{ c.typeDocument == 'CERTIFICAT' ? 'Certificat de compétences' : 'Attestation de participation' }}</h1>
+    <div class="sous-titre">N° {{ c.numero }}</div>
+
+    <p>Nous certifions que</p>
+    <div class="nom">{{ apprenant.prenom }} {{ apprenant.nom }}</div>
+    <p>
+        {% if c.typeDocument == 'CERTIFICAT' %}a validé l'ensemble des compétences visées par la formation{% else %}a suivi la formation{% endif %}
+        <strong>« {{ formation.intitule }} »</strong> ({{ formation.dureeHeures }} heures),
+        du {{ session.dateDebut|date('d/m/Y') }} au {{ session.dateFin|date('d/m/Y') }} — {{ session.lieu }}.
+    </p>
+
+    <table>
+        <caption style="text-align:left; font-weight:bold; padding-bottom:4px;">Compétences évaluées</caption>
+        <thead><tr><th scope="col">Code</th><th scope="col">Compétence</th><th scope="col">Niveau</th><th scope="col">Note /20</th></tr></thead>
+        <tbody>
+        {% for comp in competences %}
+            <tr>
+                <td>{{ comp.code }}</td>
+                <td>{{ comp.libelle }}</td>
+                <td>{{ comp.niveau == 'ACQUIS' ? 'Acquis' : (comp.niveau == 'EN_COURS' ? "En cours d'acquisition" : (comp.niveau == 'NON_ACQUIS' ? 'Non acquis' : '—')) }}</td>
+                <td>{{ comp.note is not null ? comp.note|number_format(1, ',') : '—' }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="signature">
+        Délivré le {{ c.dateObtention|date('d/m/Y') }}<br>
+        {% for f in formateurs %}{{ f.prenom }} {{ f.nom }}{% if not loop.last %}, {% endif %}{% endfor %}<br>
+        <em>Formateur(s)</em>
+    </div>
+    <div class="pied">
+        {% if c.dateExpiration %}Valable jusqu'au {{ c.dateExpiration|date('d/m/Y') }}. {% endif %}
+        Document vérifiable auprès de FORMACTIV à l'aide de son numéro. Conservation : 10 ans.
+    </div>
+</div>
+</body>
+</html>
